@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Claude Session Dashboard
 
-## Getting Started
+A local web dashboard for visualizing your [Claude Code](https://docs.anthropic.com/en/docs/claude-code) session history. Browse usage trends, explore sessions, and view per-project statistics — all from your browser.
 
-First, run the development server:
+![Overview](docs/screenshots/overview-page.png)
+
+## Features
+
+- **Usage Overview** — Daily activity trends (messages, sessions, tool calls) with interactive charts
+- **Session Browser** — Searchable list of all sessions with project name, duration, and message counts
+- **Session Detail** — Full conversation view with user/assistant messages and collapsible tool call blocks
+- **Project Statistics** — Per-project usage breakdown with sortable tables and summary cards
+- **Dark Theme** — Terminal-friendly aesthetic designed for developers
+- **Zero Config** — Reads directly from `~/.claude/` — no database, no data import, no setup
+
+## Screenshots
+
+<details>
+<summary>Sessions List</summary>
+
+![Sessions](docs/screenshots/sessions-page.png)
+
+</details>
+
+<details>
+<summary>Project Statistics</summary>
+
+![Projects](docs/screenshots/projects-page.png)
+
+</details>
+
+## Quick Start
 
 ```bash
+git clone https://github.com/user/claude-session-dashboard.git
+cd claude-session-dashboard
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Prerequisites
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Node.js** 18+
+- **Claude Code** installed and used (the dashboard reads from `~/.claude/`)
 
-## Learn More
+## How It Works
 
-To learn more about Next.js, take a look at the following resources:
+Claude Code stores session data in `~/.claude/` as JSONL files. This dashboard reads those files directly:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Data Source | What It Powers |
+|-------------|---------------|
+| `~/.claude/stats-cache.json` | Overview charts and daily statistics |
+| `~/.claude/projects/*/` | Session list, project statistics |
+| `~/.claude/projects/*/<id>.jsonl` | Session detail / conversation view |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+All data stays on your machine. Nothing is sent anywhere.
 
-## Deploy on Vercel
+## Tech Stack
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- [Next.js](https://nextjs.org/) 15 (App Router, Server Components)
+- [React](https://react.dev/) 19
+- [Tailwind CSS](https://tailwindcss.com/) v4
+- [shadcn/ui](https://ui.shadcn.com/) (New York style)
+- [Recharts](https://recharts.org/) for charts
+- [Lucide](https://lucide.dev/) for icons
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+
+```
+src/
+  app/
+    page.tsx                        # Overview dashboard
+    sessions/
+      page.tsx                      # Session list
+      [project]/[id]/page.tsx       # Session detail
+    projects/
+      page.tsx                      # Project statistics
+  components/
+    layout/                         # Sidebar, header
+    dashboard/                      # Stat cards, charts, recent sessions
+    sessions/                       # Session list, detail, message bubbles
+    projects/                       # Project cards, sortable table
+  lib/
+    data/                           # Data layer (JSONL parsing, stats, etc.)
+    format.ts                       # Shared formatting utilities
+```
+
+## Roadmap
+
+- [ ] Terminal TUI version
+- [ ] Static HTML report export
+- [ ] Token usage / cost tracking
+- [ ] Session search (full-text across conversations)
+- [ ] Date range picker for charts
+
+## License
+
+MIT
